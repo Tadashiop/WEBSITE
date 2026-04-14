@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI-powered insights into your child's academic strengths, weaknesses, and performance trends.">
+  <title>AI Insights — Campus Solution</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main-content">
+      <header class="topbar" id="topbar"></header>
+
+      <div class="page-content">
+        <div class="page-header">
+          <h1><i class="fas fa-brain" style="color:var(--primary); margin-right:8px;"></i>AI-Powered Insights</h1>
+          <p>Intelligent analysis of Arjun's academic performance with actionable recommendations.</p>
+        </div>
+
+        <!-- AI Confidence Banner -->
+        <div class="card" style="background:linear-gradient(135deg, var(--primary-50), var(--accent-50)); border:none; margin-bottom:var(--space-lg);">
+          <div style="display:flex; align-items:center; gap:var(--space-lg); flex-wrap:wrap;">
+            <div style="width:56px; height:56px; border-radius:var(--radius-lg); background:linear-gradient(135deg, var(--primary), var(--primary-dark)); display:flex; align-items:center; justify-content:center;">
+              <i class="fas fa-robot" style="color:white; font-size:1.5rem;"></i>
+            </div>
+            <div style="flex:1;">
+              <h3 style="font-size:1.05rem; font-weight:700; color:var(--gray-800); margin-bottom:4px;">AI Analysis Complete</h3>
+              <p style="font-size:0.8125rem; color:var(--gray-500);">Based on 3 terms of data across 6 subjects. Last updated: April 14, 2026</p>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:1.75rem; font-weight:800; color:var(--primary);" id="confidenceScore">87%</div>
+              <div style="font-size:0.6875rem; color:var(--gray-400); text-transform:uppercase; letter-spacing:0.5px;">Confidence</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Strengths & Weaknesses -->
+        <div class="grid grid-2 gap-md mb-lg">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-arrow-up" style="color:var(--success); margin-right:8px;"></i>Strengths</h3>
+              <span class="badge badge-success">Performing Well</span>
+            </div>
+            <div id="strengthsList" style="display:flex; flex-direction:column; gap:var(--space-md);"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-arrow-down" style="color:var(--warning); margin-right:8px;"></i>Areas for Improvement</h3>
+              <span class="badge badge-warning">Needs Focus</span>
+            </div>
+            <div id="weaknessList" style="display:flex; flex-direction:column; gap:var(--space-md);"></div>
+          </div>
+        </div>
+
+        <!-- AI Summary -->
+        <div class="card mb-lg">
+          <div class="card-header">
+            <h3><i class="fas fa-file-alt" style="color:var(--info); margin-right:8px;"></i>AI-Generated Summary</h3>
+          </div>
+          <div id="aiSummary" style="display:flex; flex-direction:column; gap:var(--space-md);"></div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-2 gap-md mb-lg">
+          <!-- Performance Trend -->
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-chart-area" style="color:var(--primary); margin-right:8px;"></i>GPA Trend</h3>
+            </div>
+            <div class="chart-container" style="height:260px;">
+              <canvas id="gpaTrendChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Subject Radar -->
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-snowflake" style="color:var(--accent); margin-right:8px;"></i>Subject Proficiency</h3>
+            </div>
+            <div class="chart-container" style="height:260px;">
+              <canvas id="radarChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Improvement Tracking -->
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fas fa-trending-up" style="color:var(--accent); margin-right:8px;"></i>Improvement Tracking</h3>
+          </div>
+          <div id="improvementList" style="display:flex; flex-direction:column; gap:var(--space-lg);"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('sidebar').innerHTML = getDashboardSidebar('insights.html');
+    document.getElementById('topbar').innerHTML = getTopbar('AI Insights');
+    initSidebar();
+
+    const insights = generateInsights(studentData);
+
+    // Render Strengths
+    const strengthsEl = document.getElementById('strengthsList');
+    if (insights.strengths.length > 0) {
+      insights.strengths.forEach(s => {
+        const subj = studentData.subjects.find(sub => sub.name === s.name);
+        strengthsEl.innerHTML += `
+          <div class="insight-card strength">
+            <div class="insight-header">
+              <div class="insight-icon" style="background:var(--accent-100); color:var(--accent);">
+                <i class="fas ${subj ? subj.icon : 'fa-star'}"></i>
+              </div>
+              <div class="insight-title">${s.name}</div>
+              <span class="badge badge-success" style="margin-left:auto;">${s.mark}%</span>
+            </div>
+            <p class="insight-text">Score of ${s.mark}% — ${s.trend > 0 ? 'improved by ' + s.trend + '% over 3 terms' : 'consistently strong performance'}. Keep up the excellent work!</p>
+          </div>`;
+      });
+    } else {
+      strengthsEl.innerHTML = '<p style="color:var(--gray-400); text-align:center; padding:var(--space-lg);">No subjects above 85% threshold yet.</p>';
+    }
+
+    // Render Weaknesses
+    const weaknessEl = document.getElementById('weaknessList');
+    if (insights.weaknesses.length > 0) {
+      insights.weaknesses.forEach(s => {
+        const subj = studentData.subjects.find(sub => sub.name === s.name);
+        weaknessEl.innerHTML += `
+          <div class="insight-card weakness">
+            <div class="insight-header">
+              <div class="insight-icon" style="background:#fef3c7; color:var(--warning);">
+                <i class="fas ${subj ? subj.icon : 'fa-exclamation-triangle'}"></i>
+              </div>
+              <div class="insight-title">${s.name}</div>
+              <span class="badge badge-warning" style="margin-left:auto;">${s.mark}%</span>
+            </div>
+            <p class="insight-text">Score of ${s.mark}% — needs improvement. ${s.trend > 0 ? 'Positive trend of +' + s.trend + '% is encouraging.' : 'Consider additional practice or tutoring support.'}</p>
+          </div>`;
+      });
+    } else {
+      weaknessEl.innerHTML = '<p style="color:var(--gray-400); text-align:center; padding:var(--space-lg);">All subjects are above the threshold — excellent!</p>';
+    }
+
+    // AI Summary
+    const summaryEl = document.getElementById('aiSummary');
+    const summaryIcons = ['fa-chart-line', 'fa-exclamation-circle', 'fa-calendar-check', 'fa-arrow-up', 'fa-trophy'];
+    const summaryColors = ['var(--primary)', 'var(--warning)', 'var(--accent)', 'var(--info)', '#ec4899'];
+    insights.summaries.forEach((text, i) => {
+      summaryEl.innerHTML += `
+        <div style="display:flex; gap:var(--space-md); align-items:flex-start;">
+          <div style="width:32px; height:32px; border-radius:var(--radius-sm); background:${summaryColors[i]}15; color:${summaryColors[i]}; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <i class="fas ${summaryIcons[i]}" style="font-size:0.85rem;"></i>
+          </div>
+          <p style="font-size:0.875rem; color:var(--gray-600); line-height:1.6;">${text}</p>
+        </div>`;
+    });
+
+    // GPA Trend Chart
+    new Chart(document.getElementById('gpaTrendChart').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: ['Term 1', 'Term 2', 'Term 3'],
+        datasets: [{
+          label: 'GPA',
+          data: studentData.gpa,
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.1)',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 6,
+          pointHoverRadius: 9,
+          pointBackgroundColor: '#2563eb',
+          borderWidth: 3
+        }]
+      },
+      options: {
+        ...getChartDefaults(),
+        scales: {
+          ...getChartDefaults().scales,
+          y: { ...getChartDefaults().scales.y, min: 7, max: 10 }
+        }
+      }
+    });
+
+    // Radar Chart
+    new Chart(document.getElementById('radarChart').getContext('2d'), {
+      type: 'radar',
+      data: {
+        labels: studentData.subjects.map(s => s.name),
+        datasets: [{
+          label: 'Term 3',
+          data: studentData.subjects.map(s => s.marks[2]),
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.15)',
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointBackgroundColor: '#2563eb'
+        }, {
+          label: 'Term 1',
+          data: studentData.subjects.map(s => s.marks[0]),
+          borderColor: '#94a3b8',
+          backgroundColor: 'rgba(148, 163, 184, 0.08)',
+          borderWidth: 1.5,
+          borderDash: [5, 5],
+          pointRadius: 3,
+          pointBackgroundColor: '#94a3b8'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          r: {
+            min: 50,
+            max: 100,
+            ticks: { stepSize: 10, font: { size: 10 }, backdropColor: 'transparent' },
+            grid: { color: '#e2e8f0' },
+            pointLabels: { font: { size: 11, family: "'Inter', sans-serif", weight: '500' }, color: '#64748b' }
+          }
+        },
+        plugins: {
+          legend: getChartDefaults().plugins.legend,
+          tooltip: getChartDefaults().plugins.tooltip
+        }
+      }
+    });
+
+    // Improvement Tracking
+    const improveEl = document.getElementById('improvementList');
+    studentData.subjects.forEach(s => {
+      const change = s.marks[2] - s.marks[0];
+      const changeClass = change >= 0 ? 'up' : 'down';
+      const changeIcon = change >= 0 ? 'fa-arrow-up' : 'fa-arrow-down';
+      const progress = s.marks[2];
+
+      improveEl.innerHTML += `
+        <div style="display:flex; align-items:center; gap:var(--space-md);">
+          <div style="width:40px; height:40px; border-radius:var(--radius-md); background:${s.color}15; color:${s.color}; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <i class="fas ${s.icon}"></i>
+          </div>
+          <div style="flex:1;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <span style="font-size:0.875rem; font-weight:600; color:var(--gray-800);">${s.name}</span>
+              <span style="font-size:0.8125rem; font-weight:600; color:var(--gray-600);">${s.marks[2]}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill blue" style="width:${progress}%; background: linear-gradient(90deg, ${s.color}88, ${s.color});"></div>
+            </div>
+          </div>
+          <span class="stat-change ${changeClass}" style="font-size:0.8125rem; min-width:50px; text-align:right;">
+            <i class="fas ${changeIcon}"></i> ${Math.abs(change)}%
+          </span>
+        </div>`;
+    });
+  </script>
+</body>
+</html>

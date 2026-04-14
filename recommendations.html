@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personalized study tips, focus areas, and a suggested weekly schedule to improve academic performance.">
+  <title>Recommendations — Campus Solution</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main-content">
+      <header class="topbar" id="topbar"></header>
+
+      <div class="page-content">
+        <div class="page-header">
+          <h1><i class="fas fa-lightbulb" style="color:var(--warning); margin-right:8px;"></i>Recommendations</h1>
+          <p>Personalized suggestions to help Arjun excel academically.</p>
+        </div>
+
+        <!-- Study Tips -->
+        <div class="card mb-lg">
+          <div class="card-header">
+            <h3><i class="fas fa-magic" style="color:var(--primary); margin-right:8px;"></i>Study Tips</h3>
+          </div>
+          <div class="grid grid-2 gap-md" id="tipsList"></div>
+        </div>
+
+        <!-- Focus Areas -->
+        <div class="card mb-lg">
+          <div class="card-header">
+            <h3><i class="fas fa-bullseye" style="color:var(--danger); margin-right:8px;"></i>Focus Areas</h3>
+            <span class="badge badge-danger">Priority</span>
+          </div>
+          <div id="focusList" style="display:flex; flex-direction:column; gap:var(--space-lg);"></div>
+        </div>
+
+        <!-- Weekly Schedule -->
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fas fa-calendar-week" style="color:var(--accent); margin-right:8px;"></i>Suggested Weekly Schedule</h3>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="schedule-table" id="scheduleTable">
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th><i class="fas fa-sun" style="margin-right:4px;"></i>Morning</th>
+                  <th><i class="fas fa-cloud-sun" style="margin-right:4px;"></i>Afternoon</th>
+                  <th><i class="fas fa-moon" style="margin-right:4px;"></i>Evening</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('sidebar').innerHTML = getDashboardSidebar('recommendations.html');
+    document.getElementById('topbar').innerHTML = getTopbar('Recommendations');
+    initSidebar();
+
+    // Render Study Tips
+    const tipsEl = document.getElementById('tipsList');
+    recommendations.tips.forEach(tip => {
+      tipsEl.innerHTML += `
+        <div class="tip-card">
+          <div class="tip-icon" style="background:${tip.color}15; color:${tip.color};">
+            <i class="fas ${tip.icon}"></i>
+          </div>
+          <div class="tip-content">
+            <h4>${tip.title}</h4>
+            <p>${tip.text}</p>
+          </div>
+        </div>`;
+    });
+
+    // Render Focus Areas
+    const focusEl = document.getElementById('focusList');
+    recommendations.focusAreas.forEach(area => {
+      const priorityBadge = area.priority === 'high' ? 'badge-danger' :
+                            area.priority === 'medium' ? 'badge-warning' : 'badge-success';
+      const progressColor = area.priority === 'high' ? 'red' :
+                            area.priority === 'medium' ? 'orange' : 'green';
+      const progressWidth = (area.score / area.target * 100).toFixed(0);
+
+      focusEl.innerHTML += `
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; gap:var(--space-sm);">
+              <span style="font-size:0.9375rem; font-weight:700; color:var(--gray-800);">${area.subject}</span>
+              <span class="badge ${priorityBadge}">${area.priority} priority</span>
+            </div>
+            <span style="font-size:0.8125rem; color:var(--gray-500);">
+              <strong style="color:var(--gray-800);">${area.score}</strong> / ${area.target} target
+            </span>
+          </div>
+          <div class="progress-bar" style="margin-bottom:8px;">
+            <div class="progress-fill ${progressColor}" style="width:${progressWidth}%;"></div>
+          </div>
+          <p style="font-size:0.8125rem; color:var(--gray-500);"><i class="fas fa-lightbulb" style="color:var(--warning); margin-right:6px;"></i>${area.tip}</p>
+        </div>`;
+    });
+
+    // Render Schedule
+    const scheduleBody = document.getElementById('scheduleBody');
+    recommendations.weeklySchedule.forEach((day, i) => {
+      const isWeekend = i >= 5;
+      scheduleBody.innerHTML += `
+        <tr style="${isWeekend ? 'background: var(--gray-50);' : ''}">
+          <td><strong style="color:var(--gray-800);">${day.day}</strong></td>
+          <td>${day.morning}</td>
+          <td>${day.afternoon}</td>
+          <td>${day.evening}</td>
+        </tr>`;
+    });
+  </script>
+</body>
+</html>

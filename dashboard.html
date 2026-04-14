@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Parent Dashboard — View your child's academic performance, attendance, and trends.">
+  <title>Dashboard — Campus Solution</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main -->
+    <main class="main-content">
+      <header class="topbar" id="topbar"></header>
+
+      <div class="page-content">
+        <div class="page-header">
+          <h1>Welcome back, Rajesh! 👋</h1>
+          <p>Here's an overview of Arjun's academic performance and activity.</p>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="grid grid-4 gap-md mb-lg">
+          <div class="stat-card blue">
+            <div class="stat-icon blue"><i class="fas fa-graduation-cap"></i></div>
+            <div class="stat-info">
+              <h4>Current GPA</h4>
+              <div class="stat-value" id="gpaValue">0</div>
+              <div class="stat-change up"><i class="fas fa-arrow-up"></i> +0.3 from last term</div>
+            </div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon green"><i class="fas fa-calendar-check"></i></div>
+            <div class="stat-info">
+              <h4>Attendance</h4>
+              <div class="stat-value" id="attendanceValue">0%</div>
+              <div class="stat-change up"><i class="fas fa-arrow-up"></i> Above 90% target</div>
+            </div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-icon orange"><i class="fas fa-trophy"></i></div>
+            <div class="stat-info">
+              <h4>Class Rank</h4>
+              <div class="stat-value" id="rankValue">0</div>
+              <div class="stat-change up"><i class="fas fa-arrow-up"></i> +3 positions up</div>
+            </div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-icon red"><i class="fas fa-book-open"></i></div>
+            <div class="stat-info">
+              <h4>Subjects</h4>
+              <div class="stat-value" id="subjectValue">0</div>
+              <div class="stat-change up"><i class="fas fa-check"></i> All on track</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-2 gap-md mb-lg">
+          <!-- Subject Marks Bar Chart -->
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-chart-bar" style="color:var(--primary); margin-right:8px;"></i>Subject-wise Marks (Term 3)</h3>
+            </div>
+            <div class="chart-container" style="height:280px;">
+              <canvas id="subjectChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Performance Trend Line Chart -->
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-chart-line" style="color:var(--accent); margin-right:8px;"></i>Performance Trend</h3>
+            </div>
+            <div class="chart-container" style="height:280px;">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row -->
+        <div class="grid grid-2 gap-md">
+          <!-- Attendance Donut -->
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-pie-chart" style="color:var(--warning); margin-right:8px;"></i>Attendance Breakdown</h3>
+            </div>
+            <div style="display:flex; align-items:center; gap:var(--space-xl);">
+              <div class="chart-container" style="height:200px; width:200px; flex-shrink:0;">
+                <canvas id="attendanceChart"></canvas>
+              </div>
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+                  <span style="width:12px;height:12px;border-radius:50%;background:var(--success);display:inline-block;"></span>
+                  <span style="font-size:0.8125rem;color:var(--gray-600);">Present: <strong id="presentCount">198</strong></span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+                  <span style="width:12px;height:12px;border-radius:50%;background:var(--danger);display:inline-block;"></span>
+                  <span style="font-size:0.8125rem;color:var(--gray-600);">Absent: <strong id="absentCount">14</strong></span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="width:12px;height:12px;border-radius:50%;background:var(--warning);display:inline-block;"></span>
+                  <span style="font-size:0.8125rem;color:var(--gray-600);">Late: <strong id="lateCount">8</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-clock" style="color:var(--info); margin-right:8px;"></i>Recent Activity</h3>
+              <a href="notifications.html" style="font-size:0.8125rem; font-weight:600;">View All</a>
+            </div>
+            <div id="recentActivity" style="display:flex; flex-direction:column; gap:0;"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Build sidebar & topbar
+    document.getElementById('sidebar').innerHTML = getDashboardSidebar('dashboard.html');
+    document.getElementById('topbar').innerHTML = getTopbar('Dashboard');
+
+    // Re-init sidebar toggle after injecting HTML
+    initSidebar();
+
+    // Animate stat values
+    const attRate = ((studentData.attendance.present / studentData.attendance.total) * 100);
+    setTimeout(() => {
+      animateCountUp(document.getElementById('gpaValue'), studentData.currentGPA, 1200);
+      document.getElementById('attendanceValue').textContent = attRate.toFixed(1) + '%';
+      animateCountUp(document.getElementById('rankValue'), studentData.rank, 800);
+      animateCountUp(document.getElementById('subjectValue'), studentData.subjects.length, 600);
+    }, 300);
+
+    // Subject Marks Bar Chart
+    const subjectCtx = document.getElementById('subjectChart').getContext('2d');
+    new Chart(subjectCtx, {
+      type: 'bar',
+      data: {
+        labels: studentData.subjects.map(s => s.name),
+        datasets: [{
+          label: 'Term 3 Marks',
+          data: studentData.subjects.map(s => s.marks[2]),
+          backgroundColor: studentData.subjects.map(s => s.color + '33'),
+          borderColor: studentData.subjects.map(s => s.color),
+          borderWidth: 2,
+          borderRadius: 8,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        ...getChartDefaults(),
+        plugins: {
+          ...getChartDefaults().plugins,
+          legend: { display: false }
+        },
+        scales: {
+          ...getChartDefaults().scales,
+          y: { ...getChartDefaults().scales.y, max: 100 }
+        }
+      }
+    });
+
+    // Performance Trend Line Chart
+    const trendCtx = document.getElementById('trendChart').getContext('2d');
+    new Chart(trendCtx, {
+      type: 'line',
+      data: {
+        labels: ['Term 1', 'Term 2', 'Term 3'],
+        datasets: studentData.subjects.map(s => ({
+          label: s.name,
+          data: s.marks,
+          borderColor: s.color,
+          backgroundColor: s.color + '15',
+          fill: false,
+          tension: 0.4,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          borderWidth: 2.5
+        }))
+      },
+      options: {
+        ...getChartDefaults(),
+        scales: {
+          ...getChartDefaults().scales,
+          y: { ...getChartDefaults().scales.y, min: 60, max: 100 }
+        }
+      }
+    });
+
+    // Attendance Donut Chart
+    const attCtx = document.getElementById('attendanceChart').getContext('2d');
+    new Chart(attCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Present', 'Absent', 'Late'],
+        datasets: [{
+          data: [studentData.attendance.present, studentData.attendance.absent, studentData.attendance.late],
+          backgroundColor: ['#10b981', '#ef4444', '#f59e0b'],
+          borderWidth: 0,
+          spacing: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '70%',
+        plugins: {
+          legend: { display: false },
+          tooltip: getChartDefaults().plugins.tooltip
+        }
+      }
+    });
+
+    // Recent Activity Feed
+    const recentEl = document.getElementById('recentActivity');
+    const recentNotifs = notifications.slice(0, 5);
+    recentNotifs.forEach(n => {
+      const iconBg = n.type === 'exam' ? 'var(--primary-100)' :
+                     n.type === 'attendance' ? 'var(--accent-100)' :
+                     n.type === 'announcement' ? '#fef3c7' : '#fce7f3';
+      const iconColor = n.type === 'exam' ? 'var(--primary)' :
+                        n.type === 'attendance' ? 'var(--accent)' :
+                        n.type === 'announcement' ? 'var(--warning)' : '#ec4899';
+      recentEl.innerHTML += `
+        <div class="notification-item${n.unread ? ' unread' : ''}">
+          <div class="notif-icon" style="background:${iconBg}; color:${iconColor};"><i class="fas ${n.icon}"></i></div>
+          <div class="notif-content">
+            <div class="notif-title">${n.title}</div>
+            <div class="notif-text">${n.text}</div>
+          </div>
+          <span class="notif-time">${n.time}</span>
+        </div>`;
+    });
+  </script>
+</body>
+</html>

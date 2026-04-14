@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Stay updated with exam results, attendance alerts, school announcements, and important events.">
+  <title>Notifications — Campus Solution</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main-content">
+      <header class="topbar" id="topbar"></header>
+
+      <div class="page-content">
+        <div class="page-header" style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:var(--space-md);">
+          <div>
+            <h1><i class="fas fa-bell" style="color:var(--warning); margin-right:8px;"></i>Notifications</h1>
+            <p>Stay updated with everything happening at school.</p>
+          </div>
+          <div style="display:flex; gap:var(--space-sm);">
+            <button class="btn btn-sm btn-secondary" id="markAllRead" onclick="markAllRead()">
+              <i class="fas fa-check-double"></i> Mark All Read
+            </button>
+            <button class="btn btn-sm btn-secondary" id="clearAll" onclick="clearAll()">
+              <i class="fas fa-trash-alt"></i> Clear All
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs" id="filterTabs">
+          <button class="filter-tab active" data-filter="all" onclick="filterNotifications('all', this)">
+            All <span id="countAll" style="margin-left:4px;"></span>
+          </button>
+          <button class="filter-tab" data-filter="exam" onclick="filterNotifications('exam', this)">
+            <i class="fas fa-file-alt"></i> Exams
+          </button>
+          <button class="filter-tab" data-filter="attendance" onclick="filterNotifications('attendance', this)">
+            <i class="fas fa-calendar-check"></i> Attendance
+          </button>
+          <button class="filter-tab" data-filter="announcement" onclick="filterNotifications('announcement', this)">
+            <i class="fas fa-bullhorn"></i> Announcements
+          </button>
+          <button class="filter-tab" data-filter="event" onclick="filterNotifications('event', this)">
+            <i class="fas fa-calendar-star"></i> Events
+          </button>
+        </div>
+
+        <!-- Notification List -->
+        <div class="card" style="padding:0; overflow:hidden;">
+          <div id="notificationList"></div>
+          <div id="emptyState" style="display:none; text-align:center; padding:var(--space-3xl);">
+            <i class="fas fa-bell-slash" style="font-size:3rem; color:var(--gray-300); margin-bottom:var(--space-md);"></i>
+            <p style="color:var(--gray-400); font-size:0.9375rem;">No notifications to display.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('sidebar').innerHTML = getDashboardSidebar('notifications.html');
+    document.getElementById('topbar').innerHTML = getTopbar('Notifications');
+    initSidebar();
+
+    let currentFilter = 'all';
+    let localNotifications = [...notifications];
+
+    function getIconStyles(type) {
+      const map = {
+        exam:         { bg: 'var(--primary-100)', color: 'var(--primary)' },
+        attendance:   { bg: 'var(--accent-100)',  color: 'var(--accent)' },
+        announcement: { bg: '#fef3c7',            color: 'var(--warning)' },
+        event:        { bg: '#fce7f3',            color: '#ec4899' }
+      };
+      return map[type] || map.exam;
+    }
+
+    function renderNotifications() {
+      const list = document.getElementById('notificationList');
+      const empty = document.getElementById('emptyState');
+      const filtered = currentFilter === 'all'
+        ? localNotifications
+        : localNotifications.filter(n => n.type === currentFilter);
+
+      document.getElementById('countAll').textContent = `(${localNotifications.length})`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+      list.innerHTML = filtered.map(n => {
+        const s = getIconStyles(n.type);
+        return `
+          <div class="notification-item${n.unread ? ' unread' : ''}" onclick="toggleRead(${n.id})">
+            <div class="notif-icon" style="background:${s.bg}; color:${s.color};"><i class="fas ${n.icon}"></i></div>
+            <div class="notif-content">
+              <div class="notif-title">${n.title}</div>
+              <div class="notif-text">${n.text}</div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+              <span class="notif-time">${n.time}</span>
+              <span class="badge badge-${n.type === 'exam' ? 'primary' : n.type === 'attendance' ? 'success' : n.type === 'announcement' ? 'warning' : 'info'}">${n.type}</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function filterNotifications(type, btn) {
+      currentFilter = type;
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderNotifications();
+    }
+
+    function toggleRead(id) {
+      const n = localNotifications.find(n => n.id === id);
+      if (n) n.unread = false;
+      renderNotifications();
+    }
+
+    function markAllRead() {
+      localNotifications.forEach(n => n.unread = false);
+      renderNotifications();
+    }
+
+    function clearAll() {
+      localNotifications = [];
+      renderNotifications();
+    }
+
+    renderNotifications();
+  </script>
+</body>
+</html>
